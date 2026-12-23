@@ -72,7 +72,7 @@ If ncurses is found, CMake enables it automatically. Otherwise the UI uses ANSI 
 
 ```bash
 mkdir -p build
-gcc -std=c11 -Wall -Wextra -Iinclude -o build/uftp \
+gcc -std=gnu11 -Wall -Wextra -Iinclude -o build/uftp \
   src/common.c src/codec.c src/net.c src/window.c src/fileio.c src/stats.c \
   src/opts.c src/ui.c src/sender.c src/receiver.c src/main.c
 ```
@@ -168,7 +168,7 @@ Refreshes at roughly 30 fps. See the [demo](#demo) above, or run:
 <details>
 <summary><strong>Protocol</strong></summary>
 
-40-byte header (magic, type, session id, sequence, ack fields, CRC) plus up to 1400 bytes of payload per DATA packet.
+48-byte header (magic, type, session id, sequence, ack fields, CRC) plus up to 1400 bytes of payload per DATA packet.
 
 | Message | Role |
 |---------|------|
@@ -178,7 +178,7 @@ Refreshes at roughly 30 fps. See the [demo](#demo) above, or run:
 | ACK | Cumulative ack + 64-bit selective ack bitmap |
 | FIN / FIN_ACK | Close session; FIN carries expected CRC, FIN_ACK reports verify result |
 
-The sender pipelines up to 64 packets (tunable with `-w`). Missing ACKs trigger per-packet retransmit with exponential backoff.
+The sender pipelines up to 64 packets (tunable with `-w`). Only packets whose ACK times out are resent; the retransmit timeout is shared across the transfer and doubles on each retransmit, up to a cap.
 
 </details>
 
